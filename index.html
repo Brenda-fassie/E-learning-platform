@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mini E-Learning Platform</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0; 
+      padding: 0;
+      background-color: #f9f9f9;
+    }
+
+    header {
+      background: #4CAF50;
+      color: white;
+      padding: 15px;
+      text-align: center;
+    }
+
+    .container {
+      padding: 20px;
+    }
+
+    .course-card {
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 15px;
+      margin: 10px 0;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .course-card:hover {
+      transform: scale(1.02);
+      border-color: #4CAF50;
+    }
+
+    button {
+      background: #4CAF50;
+      color: white;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-top: 15px;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background: #45a049;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .back-btn {
+      background: #333;
+      margin-top: 20px;
+    }
+
+    .login-section {
+      max-width: 400px;
+      margin: 50px auto;
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Mini E-Learning Platform</h1>
+</header>
+
+<div class="container">
+
+  <!-- Login Section -->
+  <div id="loginPage" class="login-section">
+    <h2>Login / Sign Up</h2>
+    <input type="text" id="username" placeholder="Enter username">
+    <input type="password" id="password" placeholder="Enter password">
+    <button onclick="login()">Login</button>
+  </div>
+
+  <!-- Courses List -->
+  <div id="homePage" class="hidden">
+    <h2>Available Courses</h2>
+    <div id="courseList"></div>
+  </div>
+
+  <!-- Course Detail -->
+  <div id="courseDetail" class="hidden">
+    <h2 id="courseTitle"></h2>
+    <ul id="lessonList"></ul>
+    <p id="progress"></p>
+    <button id="completeBtn" onclick="markCompleted()">Mark as Completed</button>
+    <button class="back-btn" onclick="goHome()">⬅ Back to Courses</button>
+  </div>
+</div>
+
+<script>
+  // ====== Dummy Course Data ======
+  const courses = [
+    {
+      id: 1,
+      title: "Introduction to HTML",
+      lessons: ["What is HTML?", "Basic Tags", "Forms & Links"],
+      completed: false
+    },
+    {
+      id: 2,
+      title: "CSS for Beginners",
+      lessons: ["Selectors", "Box Model", "Flexbox"],
+      completed: false
+    },
+    {
+      id: 3,
+      title: "JavaScript Essentials",
+      lessons: ["Variables", "Functions", "DOM Manipulation"],
+      completed: false
+    }
+  ];
+
+  let currentCourse = null;
+  let loggedInUser = null;
+
+  // ====== Render Courses ======
+  function renderCourses() {
+    const courseList = document.getElementById("courseList");
+    courseList.innerHTML = "";
+    courses.forEach(course => {
+      const card = document.createElement("div");
+      card.className = "course-card";
+      card.innerHTML = `
+        <h3>${course.title}</h3>
+        <p>Status: ${course.completed ? "✅ Completed" : "❌ Not Completed"}</p>
+      `;
+      card.onclick = () => viewCourse(course.id);
+      courseList.appendChild(card);
+    });
+  }
+
+  // ====== View Course Details ======
+  function viewCourse(id) {
+    currentCourse = courses.find(c => c.id === id);
+    document.getElementById("homePage").classList.add("hidden");
+    document.getElementById("courseDetail").classList.remove("hidden");
+    document.getElementById("courseTitle").innerText = currentCourse.title;
+    document.getElementById("lessonList").innerHTML = currentCourse.lessons
+      .map(lesson => `<li>${lesson}</li>`).join("");
+    updateProgress();
+  }
+
+  // ====== Update Progress ======
+  function updateProgress() {
+    const progress = document.getElementById("progress");
+    progress.innerText = currentCourse.completed 
+      ? "Course Status: ✅ Completed" 
+      : "Course Status: ❌ Not Completed";
+  }
+
+  // ====== Mark Course as Completed ======
+  function markCompleted() {
+    currentCourse.completed = true;
+    updateProgress();
+    renderCourses();
+  }
+
+  // ====== Back to Home ======
+  function goHome() {
+    document.getElementById("courseDetail").classList.add("hidden");
+    document.getElementById("homePage").classList.remove("hidden");
+  }
+
+  // ====== Fake Login ======
+  function login() {
+    const username = document.getElementById("username").value.trim();
+    const password = document.getElementById("password").value.trim();
+
+    if (username && password) {
+      loggedInUser = username;
+      document.getElementById("loginPage").classList.add("hidden");
+      document.getElementById("homePage").classList.remove("hidden");
+      renderCourses();
+    } else {
+      alert("Please enter both username and password.");
+    }
+  }
+</script>
+
+</body>
+</html>
